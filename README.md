@@ -39,18 +39,17 @@ system binaries needs another base image.
 | `BASE_PATH`           | Path prefix for all routes, default none                    |
 | `JWT_SECRET`          | Source of the token encryption key                          |
 | `TOKEN_MASTER_SECRET` | Access password on the consent page and for `/api/v1/token` |
-| `FIXED_CREDENTIALS`   | Credential values set by you, as JSON; see below            |
+| `ALLOWED_TARGETS`     | Only these servers can be chosen, comma separated           |
 | `TRUST_PROXY`         | Number of reverse proxies in front of the server            |
 | `PORT`                | Default `3000`                                              |
 
-### Fixed target, no access password
+### Allowed servers, no access password
 
-`FIXED_CREDENTIALS='{"baseUrl":"https://service.example.com"}'` sets credential values
-for all clients; they override form input, request headers and older tokens. Secret
-fields cannot be set. Once every field that decides where requests go is fixed, the
-consent page asks for no access password: whoever holds valid credentials of the
-service may connect. The server refuses the login if the service also accepts a random
-secret. `POST /api/v1/token` still needs `TOKEN_MASTER_SECRET`.
+`ALLOWED_TARGETS=https://one.example.com,https://two.example.com` limits the servers a
+client can connect to; this also applies to request headers and older tokens. The
+consent page offers them as a choice and asks for no access password: whoever holds
+valid credentials of the chosen server may connect. The login is refused if that server
+also accepts a random secret. `POST /api/v1/token` still needs `TOKEN_MASTER_SECRET`.
 
 ### Base path
 

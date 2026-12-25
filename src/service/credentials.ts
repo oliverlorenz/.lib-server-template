@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { CredentialField } from '../server/definition.js';
 
-// `target` marks fields that decide where requests go, see FIXED_CREDENTIALS.
+// `target` marks fields that decide where requests go, see ALLOWED_TARGETS.
 // Values arrive as strings from headers and the consent form: use z.coerce for numbers.
 export const credentialsSchema = z.strictObject({
   baseUrl: z.url(),
