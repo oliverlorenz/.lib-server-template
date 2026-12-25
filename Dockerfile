@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM node:24-alpine AS builder
+FROM node:26-alpine AS builder
 WORKDIR /app
 COPY package.json package-lock.json .npmrc ./
 # The token is only needed for private @oliverlorenz packages and never ends up in a layer.
@@ -12,7 +12,7 @@ COPY tsconfig.json ./
 COPY src/ ./src/
 RUN npm run build && npm prune --omit=dev --ignore-scripts
 
-FROM node:24-alpine
+FROM node:26-alpine
 ARG APP_VERSION=dev
 ENV NODE_ENV=production APP_VERSION=$APP_VERSION
 WORKDIR /app
