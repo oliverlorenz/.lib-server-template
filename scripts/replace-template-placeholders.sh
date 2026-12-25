@@ -47,7 +47,7 @@ TEMPLATE_ONLY_FILES=(
 
 for file in "${PLACEHOLDER_FILES[@]}"; do
   if [[ -f "$file" ]]; then
-    sed -i "s/<REPO_NAME>/${REPO_NAME}/g; s/<LIB_NAME>/${LIB_NAME}/g" "$file"
+    sed -i "s/<REPO_NAME>/${REPO_NAME}/g; s/<LIB_NAME>/${LIB_NAME}/g; s/<SERVICE_NAME>/${SERVICE_NAME}/g" "$file"
   fi
 done
 
