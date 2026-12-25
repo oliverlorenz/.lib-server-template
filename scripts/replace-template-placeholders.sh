@@ -28,6 +28,7 @@ PLACEHOLDER_FILES=(
   CLAUDE.md
   .devcontainer/devcontainer.json
   .env.example
+  compose.yaml
 )
 
 MARKED_FILES=(

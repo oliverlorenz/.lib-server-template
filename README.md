@@ -21,19 +21,38 @@ npm ci
 npm run dev
 ```
 
-With Docker:
+With Docker, using [compose.yaml](compose.yaml):
 
 ```bash
-docker run -p 3000:3000 --env-file .env ghcr.io/oliverlorenz/<REPO_NAME>
+docker compose up -d
 ```
+
+The container runs as uid 65532 in a distroless image and writes nothing to disk.
+`compose.yaml` therefore uses a read-only file system, drops all capabilities and
+forbids new privileges; keep these settings with other runtimes. If a library needs
+to write, add a `tmpfs` or volume for exactly that directory. A library that needs
+system binaries needs another base image.
 
 | Variable              | Purpose                                                     |
 | --------------------- | ----------------------------------------------------------- |
-| `PUBLIC_URL`          | Public origin, OAuth issuer (https, except localhost)       |
+| `PUBLIC_URL`          | Public origin without path (https, except localhost)        |
+| `BASE_PATH`           | Path prefix for all routes, default none                    |
 | `JWT_SECRET`          | Source of the token encryption key                          |
 | `TOKEN_MASTER_SECRET` | Access password on the consent page and for `/api/v1/token` |
 | `TRUST_PROXY`         | Number of reverse proxies in front of the server            |
 | `PORT`                | Default `3000`                                              |
+
+### Base path
+
+With `BASE_PATH=/nextcloud` all paths above start with `/nextcloud`; the MCP URL is
+`https://<your-host>/nextcloud/mcp`. A reverse proxy must forward the prefix
+unchanged and additionally route the OAuth discovery paths, which the standards
+place at the host root:
+
+- `/.well-known/oauth-protected-resource/nextcloud`
+- `/.well-known/oauth-authorization-server/nextcloud`
+
+Changing `PUBLIC_URL` or `BASE_PATH` invalidates all issued tokens.
 
 ## Connect an MCP client
 

@@ -140,3 +140,33 @@ describe('REST API', () => {
     expect(response.status).toBe(400);
   });
 });
+
+describe('with a base path', () => {
+  const config = { ...demoConfig, basePath: '/apps/demo' };
+
+  beforeEach(() => {
+    app = createApp(demoService, config);
+  });
+
+  it('serves every route below the base path only', async () => {
+    expect((await request(app).get('/apps/demo/health')).status).toBe(200);
+    expect((await request(app).get('/health')).status).toBe(404);
+    expect((await request(app).get('/apps/demo')).headers['location']).toBe('/apps/demo/docs');
+    expect((await request(app).get('/apps/demo/docs/swagger-ui-init.js')).text).toContain(
+      '/apps/demo/api/v1',
+    );
+  });
+
+  it('serves discovery at the host root and points to it', async () => {
+    const challenge = await request(app).get('/apps/demo/api/v1/notes');
+    const server = await request(app).get('/.well-known/oauth-authorization-server/apps/demo');
+
+    expect(challenge.headers['www-authenticate']).toContain(
+      '/.well-known/oauth-protected-resource/apps/demo/mcp',
+    );
+    expect(server.body).toMatchObject({
+      issuer: `${config.publicUrl}/apps/demo`,
+      token_endpoint: `${config.publicUrl}/apps/demo/token`,
+    });
+  });
+});

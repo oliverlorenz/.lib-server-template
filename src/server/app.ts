@@ -41,24 +41,35 @@ export function createApp<C extends Record<string, unknown>, S>(
   );
   app.use(express.json({ limit: '1mb' }));
 
-  app.get('/health', (_req, res) => {
+  const oauth = createOAuthRouter({
+    definition,
+    config,
+    codec,
+    fetchClientMetadata: clientMetadataFetcher,
+  });
+  const router = express.Router();
+
+  router.get('/health', (_req, res) => {
     res.json({ status: 'ok', uptime: process.uptime() });
   });
-  app.get('/version', (_req, res) => {
+  router.get('/version', (_req, res) => {
     res.json({ version: process.env['APP_VERSION'] ?? 'dev' });
   });
-  app.use('/docs', swaggerUi.serve, swaggerUi.setup(createOpenApiSpec(definition)));
-
-  app.use(
-    createOAuthRouter({ definition, config, codec, fetchClientMetadata: clientMetadataFetcher }),
+  router.use(
+    '/docs',
+    swaggerUi.serve,
+    swaggerUi.setup(createOpenApiSpec(definition, config.basePath)),
   );
-  app.use('/api/v1/token', createTokenRouter(definition, config, codec));
-  app.use('/api/v1', auth, createRestRouter(definition));
-  app.all('/mcp', auth, createMcpRequestHandler(definition));
-
-  app.get('/', (_req, res) => {
-    res.redirect(302, '/docs');
+  router.use(oauth.endpoints);
+  router.use('/api/v1/token', createTokenRouter(definition, config, codec));
+  router.use('/api/v1', auth, createRestRouter(definition));
+  router.all('/mcp', auth, createMcpRequestHandler(definition));
+  router.get('/', (_req, res) => {
+    res.redirect(302, `${config.basePath}/docs`);
   });
+
+  app.use(oauth.discovery);
+  app.use(config.basePath === '' ? '/' : config.basePath, router);
   app.use((_req, res) => {
     res.status(404).json({ error: 'Not found' });
   });

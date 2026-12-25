@@ -40,6 +40,7 @@ jobs:
               - '.npmrc'
               - 'tsconfig.json'
               - 'Dockerfile'
+              - 'compose.yaml'
               - 'eslint.config.mjs'
               - 'vitest.config.ts'
               - 'knip.json'
@@ -147,6 +148,25 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build image
         run: docker build --secret id=npmtoken,env=NPM_TOKEN .
+        env:
+          NPM_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Run it locked down and wait for the health check
+        id: run
+        run: |
+          image="$(docker build -q --secret id=npmtoken,env=NPM_TOKEN .)"
+          docker run -d --name server --read-only --cap-drop=ALL \
+            --security-opt=no-new-privileges --health-interval=2s \
+            -e PUBLIC_URL=http://localhost:3000 -e BASE_PATH=/smoke \
+            -e JWT_SECRET=ci-only-jwt-secret-0123456789 \
+            -e TOKEN_MASTER_SECRET=ci-only-master-secret-0123456789 \
+            "$image"
+          for _ in $(seq 30); do
+            status="$(docker inspect -f '{{.State.Health.Status}}' server)"
+            [ "$status" = healthy ] && exit 0
+            sleep 1
+          done
+          docker logs server
+          exit 1
         env:
           NPM_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

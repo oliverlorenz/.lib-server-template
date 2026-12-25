@@ -1,7 +1,7 @@
 import express, { Router, type Request, type Response } from 'express';
 import { rateLimit, type RateLimitRequestHandler } from 'express-rate-limit';
 import { z } from 'zod';
-import { mcpResourceUrl, type Config } from '../config.js';
+import { baseUrl, mcpResourceUrl, type Config } from '../config.js';
 import { availableScopes, formatIssues, type ServiceDefinition } from '../definition.js';
 import type { ClientMetadataFetcher, ClientRegistration } from './client-metadata.js';
 import { renderConsentPage, renderErrorPage } from './consent-page.js';
@@ -72,10 +72,11 @@ export function createOAuthRouter<C extends Record<string, unknown>, S>({
   config,
   codec,
   fetchClientMetadata,
-}: OAuthRouterOptions<C, S>): Router {
-  const router = Router();
+}: OAuthRouterOptions<C, S>): { discovery: Router; endpoints: Router } {
+  const discovery = Router();
+  const endpoints = Router();
   const replayGuard = new ReplayGuard();
-  const issuer = config.publicUrl;
+  const issuer = baseUrl(config);
   const resource = mcpResourceUrl(config);
   const scopesSupported = availableScopes(definition);
   const form = express.urlencoded({ extended: false, limit: '64kb' });
@@ -87,14 +88,19 @@ export function createOAuthRouter<C extends Record<string, unknown>, S>({
     bearer_methods_supported: ['header'],
     resource_name: definition.title,
   };
-  router.get(
-    ['/.well-known/oauth-protected-resource', '/.well-known/oauth-protected-resource/mcp'],
+  // Discovery lives at the host root with the base path appended (RFC 8414, RFC 9728),
+  // so these routes are not mounted below the base path.
+  discovery.get(
+    [
+      `/.well-known/oauth-protected-resource${config.basePath}`,
+      `/.well-known/oauth-protected-resource${config.basePath}/mcp`,
+    ],
     (_req, res) => {
       res.json(resourceMetadata);
     },
   );
 
-  router.get('/.well-known/oauth-authorization-server', (_req, res) => {
+  discovery.get(`/.well-known/oauth-authorization-server${config.basePath}`, (_req, res) => {
     res.json({
       issuer,
       authorization_endpoint: `${issuer}/authorize`,
@@ -111,7 +117,7 @@ export function createOAuthRouter<C extends Record<string, unknown>, S>({
   });
 
   // Dynamic Client Registration: the client_id itself carries the registration.
-  router.post('/register', limiter(30), async (req: Request, res: Response) => {
+  endpoints.post('/register', limiter(30), async (req: Request, res: Response) => {
     const parsed = registrationSchema.safeParse(req.body);
     if (!parsed.success) {
       res
@@ -223,6 +229,7 @@ export function createOAuthRouter<C extends Record<string, unknown>, S>({
     res.status(failure?.status ?? 200).send(
       renderConsentPage({
         title: definition.title,
+        action: `${config.basePath}/authorize`,
         clientName: request.client.clientName,
         redirectUri: request.redirectUri,
         hidden: request.hidden,
@@ -235,12 +242,12 @@ export function createOAuthRouter<C extends Record<string, unknown>, S>({
     );
   }
 
-  router.get('/authorize', limiter(60), async (req: Request, res: Response) => {
+  endpoints.get('/authorize', limiter(60), async (req: Request, res: Response) => {
     const request = await readAuthorizationRequest(stringValues(req.query), res);
     if (request !== undefined) sendConsentPage(res, request);
   });
 
-  router.post('/authorize', limiter(10, true), form, async (req: Request, res: Response) => {
+  endpoints.post('/authorize', limiter(10, true), form, async (req: Request, res: Response) => {
     const body = stringValues(req.body);
     const request = await readAuthorizationRequest(body, res);
     if (request === undefined) return;
@@ -313,7 +320,7 @@ export function createOAuthRouter<C extends Record<string, unknown>, S>({
     });
   }
 
-  router.post('/token', limiter(100), form, async (req: Request, res: Response) => {
+  endpoints.post('/token', limiter(100), form, async (req: Request, res: Response) => {
     res.setHeader('Cache-Control', 'no-store');
     const body = stringValues(req.body);
     const reject = (error: string): void => {
@@ -355,5 +362,5 @@ export function createOAuthRouter<C extends Record<string, unknown>, S>({
     reject('unsupported_grant_type');
   });
 
-  return router;
+  return { discovery, endpoints };
 }

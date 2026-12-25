@@ -13,21 +13,10 @@ import { demoConfig, demoCredentials, demoService } from './demo.mocks.js';
 
 let server: Server;
 let config: Config;
-
-beforeAll(async () => {
-  const probe = createApp(demoService, demoConfig).listen(0);
-  const { port } = probe.address() as AddressInfo;
-  await new Promise((resolve) => probe.close(resolve));
-  config = { ...demoConfig, publicUrl: `http://localhost:${String(port)}` };
-  server = createApp(demoService, config).listen(port);
-});
-
-afterAll(() => {
-  server.close();
-});
+let base: string;
 
 async function issueToken(scopes: string[], credentials?: object): Promise<string> {
-  const response = await fetch(`${config.publicUrl}/api/v1/token`, {
+  const response = await fetch(`${base}/api/v1/token`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ masterSecret: config.masterSecret, scopes, credentials }),
@@ -38,7 +27,7 @@ async function issueToken(scopes: string[], credentials?: object): Promise<strin
 async function connect(accessToken: string): Promise<Client> {
   const client = new Client({ name: 'test', version: '1' });
   await client.connect(
-    new StreamableHTTPClientTransport(new URL(`${config.publicUrl}/mcp`), {
+    new StreamableHTTPClientTransport(new URL(`${base}/mcp`), {
       requestInit: { headers: { Authorization: `Bearer ${accessToken}` } },
     }),
   );
@@ -56,7 +45,7 @@ async function approve(authorizationUrl: URL): Promise<URL> {
   body.set('credential.baseUrl', demoCredentials.baseUrl);
   body.set('credential.apiKey', demoCredentials.apiKey);
   body.set('grant', 'demo:read');
-  const response = await fetch(`${config.publicUrl}/authorize`, {
+  const response = await fetch(`${base}/authorize`, {
     method: 'POST',
     body,
     redirect: 'manual',
@@ -64,7 +53,20 @@ async function approve(authorizationUrl: URL): Promise<URL> {
   return new URL(response.headers.get('location')!);
 }
 
-describe('MCP endpoint', () => {
+describe.each(['', '/apps/demo'])('MCP endpoint with base path "%s"', (basePath) => {
+  beforeAll(async () => {
+    const probe = createApp(demoService, demoConfig).listen(0);
+    const { port } = probe.address() as AddressInfo;
+    await new Promise((resolve) => probe.close(resolve));
+    config = { ...demoConfig, basePath, publicUrl: `http://localhost:${String(port)}` };
+    base = `${config.publicUrl}${basePath}`;
+    server = createApp(demoService, config).listen(port);
+  });
+
+  afterAll(() => {
+    server.close();
+  });
+
   it('offers only the tools the scopes allow', async () => {
     const reader = await connect(await issueToken(['demo:read'], demoCredentials));
 
@@ -117,7 +119,7 @@ describe('MCP endpoint', () => {
       codeVerifier: () => state['verifier'] as string,
       redirectToAuthorization: (url) => void (state['authorizationUrl'] = url),
     };
-    const serverUrl = `${config.publicUrl}/mcp`;
+    const serverUrl = `${base}/mcp`;
 
     expect(await auth(provider, { serverUrl })).toBe('REDIRECT');
     const callback = await approve(state['authorizationUrl'] as URL);

@@ -74,6 +74,7 @@ function operationObject<S>(
 
 export function createOpenApiSpec<C extends Record<string, unknown>, S>(
   definition: ServiceDefinition<C, S>,
+  basePath: string,
 ): OpenAPIV3.Document {
   const headers: OpenAPIV3.ParameterObject[] = Object.keys(definition.credentialFields).map(
     (field) => ({
@@ -129,7 +130,7 @@ export function createOpenApiSpec<C extends Record<string, unknown>, S>(
   return {
     openapi: '3.0.3',
     info: { title: definition.title, version: process.env['APP_VERSION'] ?? 'dev' },
-    servers: [{ url: '/api/v1' }],
+    servers: [{ url: `${basePath}/api/v1` }],
     components: { securitySchemes: { BearerAuth: { type: 'http', scheme: 'bearer' } } },
     security: [{ BearerAuth: [] }],
     paths,

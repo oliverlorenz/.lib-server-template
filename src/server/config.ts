@@ -1,7 +1,9 @@
 export type Config = {
   port: number;
-  /** Public origin of this server, used as OAuth issuer, e.g. `https://example.com`. */
+  /** Public origin of this server, e.g. `https://example.com`. */
   publicUrl: string;
+  /** Path prefix for every route, e.g. `/nextcloud`. Empty for the root. */
+  basePath: string;
   jwtSecret: string;
   /** Required to issue tokens, both via `POST /api/v1/token` and the OAuth consent page. */
   masterSecret: string;
@@ -39,16 +41,31 @@ function parsePublicUrl(value: string): string {
   return url.origin;
 }
 
+function parseBasePath(value: string): string {
+  const path = value.replace(/^\/+|\/+$/g, '');
+  if (path === '') return '';
+  if (!/^[\w.~-]+(\/[\w.~-]+)*$/.test(path)) {
+    throw new Error('BASE_PATH may only contain letters, digits, ".", "_", "~", "-" and "/"');
+  }
+  return `/${path}`;
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv): Config {
   return {
     port: Number(env['PORT'] ?? '3000'),
     publicUrl: parsePublicUrl(requireEnv(env, 'PUBLIC_URL')),
+    basePath: parseBasePath(env['BASE_PATH'] ?? ''),
     jwtSecret: requireSecret(env, 'JWT_SECRET'),
     masterSecret: requireSecret(env, 'TOKEN_MASTER_SECRET'),
     trustProxy: Number(env['TRUST_PROXY'] ?? '0'),
   };
 }
 
+/** Public URL including the base path; the OAuth issuer. */
+export function baseUrl(config: Config): string {
+  return `${config.publicUrl}${config.basePath}`;
+}
+
 export function mcpResourceUrl(config: Config): string {
-  return `${config.publicUrl}/mcp`;
+  return `${baseUrl(config)}/mcp`;
 }

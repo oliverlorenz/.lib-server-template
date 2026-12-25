@@ -1,6 +1,4 @@
 {
   "$schema": "https://unpkg.com/knip/schema.json",
-  "ignoreDependencies": [
-    "semantic-release"
-  ]
+  "entry": ["src/healthcheck.ts!"]
 }
