@@ -90,7 +90,9 @@ defineOperation({
 
 - MCP clients use OAuth: the consent page asks for the access password, the
   credentials from `credentials.ts` and the scopes. `verifyCredentials` in `index.ts`
-  must call something the service only answers when authenticated.
+  must call something the service only answers when authenticated. Mark fields that
+  decide where requests go with `target: true`; with all of them in `FIXED_CREDENTIALS`
+  the consent page asks for no password.
 - REST clients send a token from `POST /api/v1/token`, optionally overriding the
   credentials with `x-<name>-<field>` headers.
 - Never take credentials as operation input: they would end up in the model's context.
