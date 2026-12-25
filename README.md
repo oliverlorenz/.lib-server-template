@@ -59,7 +59,8 @@ Changing `PUBLIC_URL` or `BASE_PATH` invalidates all issued tokens.
 Add `https://<your-host>/mcp` as a remote MCP server, for example
 `claude mcp add --transport http <REPO_NAME> https://<your-host>/mcp`.
 The client opens the consent page. Enter the access password and the service
-credentials, choose the permissions, done. The credentials are stored only inside
+credentials, choose the permissions, done. The credentials are checked against the
+service first and then stored only inside
 the encrypted tokens held by the client; the server has no database.
 
 ## REST
@@ -79,6 +80,8 @@ per request as `x-<SERVICE_NAME>-<field>` headers, which override the token.
 
 - Access tokens of the OAuth flow live 1 hour, a grant 90 days. After that the
   client has to authorize again.
+- Rate limits per IP and 15 minutes: 10 failed logins or token requests with a wrong
+  secret. Set `TRUST_PROXY` behind a proxy, or all clients share one limit.
 - Single use of codes and refresh tokens is tracked in memory: run one instance.
 - Individual tokens cannot be revoked. Changing `JWT_SECRET` revokes all of them.
 

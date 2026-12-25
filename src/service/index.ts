@@ -11,5 +11,7 @@ export const service: ServiceDefinition<Credentials, ExampleService> = {
   credentialsSchema,
   credentialFields,
   createService: (credentials) => ExampleService.createInstance(credentials),
+  // Replace with a call that the service only answers for valid credentials.
+  verifyCredentials: (library) => library.listItems(),
   operations,
 };
