@@ -37,7 +37,7 @@ jobs:
       - name: Assert no template leftovers
         run: |
           failed=0
-          if git grep -n --untracked -e '<REPO_NAME>' -e '<LIB_NAME>' -e 'template-bootstrap'; then
+          if git grep -n --untracked -e '<REPO_NAME>' -e '<LIB_NAME>' -e 'template-bootstrap' -e 'server-only'; then
             echo "::error::Placeholders or template-bootstrap markers are left over."
             failed=1
           fi
