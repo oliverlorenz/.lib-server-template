@@ -64,6 +64,8 @@ done
 
 sed -i '/"bootstrap": "scripts\/init-from-template.sh",/d' package.json
 
+sed -i '/^# Lines marked "server-only"/d; s/^#server-only#//' .github/dependabot.yml
+
 sed -i "s/^const SERVICE_NAME = 'example';$/const SERVICE_NAME = '${SERVICE_NAME}';/" src/service/index.ts
 
 npm install
