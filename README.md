@@ -67,13 +67,13 @@ the encrypted tokens held by the client; the server has no database.
 ```bash
 curl -X POST https://<your-host>/api/v1/token -H 'Content-Type: application/json' -d '{
   "masterSecret": "...",
-  "scopes": ["<name>:read"],
+  "scopes": ["<SERVICE_NAME>:read"],
   "credentials": { "...": "..." }
 }'
 ```
 
 Send the result as `Authorization: Bearer <token>`. Credentials can also be sent
-per request as `x-<name>-<field>` headers, which override the token.
+per request as `x-<SERVICE_NAME>-<field>` headers, which override the token.
 
 ## Limits
 

@@ -4,7 +4,7 @@ version: 2
 #server-only#  github-packages:
 #server-only#    type: npm-registry
 #server-only#    url: https://npm.pkg.github.com
-#server-only#    # Dependabot secret with a classic PAT (read:packages), needed for private libraries.
+#server-only#    # Dependabot secret with a classic PAT (read:packages), needed for GitHub Packages.
 #server-only#    token: ${{secrets.DEPENDABOT_NPM_TOKEN}}
 updates:
   - package-ecosystem: npm

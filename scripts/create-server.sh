@@ -136,6 +136,7 @@ if [[ "$VISIBILITY" == "--public" ]]; then
 fi
 
 echo "Done: https://github.com/${REPO} (cloned to $(pwd))"
-echo "For a private library also:"
-echo " - package settings of ${LIB_NAME} -> Manage Actions access -> add ${NAME} (read)"
-echo " - gh secret set DEPENDABOT_NPM_TOKEN --app dependabot --repo ${REPO}"
+echo "Still to do by hand:"
+echo " - Dependabot needs a classic PAT with read:packages, also for public libraries:"
+echo "   gh secret set DEPENDABOT_NPM_TOKEN --app dependabot --repo ${REPO}"
+echo " - private library only: package settings of ${LIB_NAME} -> Manage Actions access -> add ${NAME}"
