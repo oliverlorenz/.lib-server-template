@@ -26,6 +26,7 @@ export function renderErrorPage(message: string): string {
 
 export function renderConsentPage(options: {
   title: string;
+  action: string;
   clientName: string;
   redirectUri: string;
   hidden: Record<string, string>;
@@ -59,7 +60,7 @@ export function renderConsentPage(options: {
     `<h1>Connect ${escapeHtml(options.title)}</h1>
 <p><strong>${escapeHtml(options.clientName)}</strong> requests access. You will be sent back to
 <code>${escapeHtml(new URL(options.redirectUri).host)}</code>. Continue only if you started this.</p>
-${error}<form method="post" action="/authorize">${hidden}
+${error}<form method="post" action="${escapeHtml(options.action)}">${hidden}
 <label for="master-secret">Access password of this server</label>
 <input id="master-secret" name="master_secret" type="password" required autocomplete="current-password">
 ${credentials}<fieldset><legend>Permissions</legend>${scopes}</fieldset>

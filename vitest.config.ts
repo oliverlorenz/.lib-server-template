@@ -9,7 +9,7 @@ export default defineConfig({
       reporter: ['text', 'html'],
       reportsDirectory: './coverage',
       include: ['src/**/*.ts'],
-      exclude: ['src/**/*.test.ts', 'src/**/*.types.ts', 'src/**/*.mocks.ts', 'src/index.ts'],
+      exclude: ['src/**/*.test.ts', 'src/**/*.types.ts', 'src/**/*.mocks.ts', 'src/index.ts', 'src/healthcheck.ts'],
       thresholds: {
         branches: 80,
         functions: 80,

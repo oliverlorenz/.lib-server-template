@@ -13,7 +13,8 @@ export function readAuth(res: Response): Auth {
 }
 
 export function requireAccessToken(codec: TokenCodec, config: Config): RequestHandler {
-  const metadata = `${config.publicUrl}/.well-known/oauth-protected-resource/mcp`;
+  // RFC 9728 inserts the well-known segment between host and path.
+  const metadata = `${config.publicUrl}/.well-known/oauth-protected-resource${config.basePath}/mcp`;
   return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     const header = req.headers.authorization ?? '';
     const token = header.startsWith('Bearer ') ? header.slice('Bearer '.length) : '';

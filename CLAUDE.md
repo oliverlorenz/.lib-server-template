@@ -100,6 +100,13 @@ Diff the `.d.ts` exports between old and new version (`npm pack` both). For ever
 new or changed public method check whether an operation must be added or changed,
 and read the release notes (`gh release view <tag> --repo oliverlorenz/<LIB_NAME>`).
 
+## Deployment
+
+- Every route lives below `BASE_PATH`; build URLs with `baseUrl(config)` or
+  `config.basePath`, never as absolute paths.
+- The container runs unprivileged with a read-only file system. Do not write to
+  disk and do not add a shell or package manager to the image. CI starts it that way.
+
 ## Code rules (enforced by ESLint)
 
 - Explicit return types and member accessibility; member order: static fields →

@@ -70,6 +70,7 @@ export const demoService: ServiceDefinition<Credentials, NoteLibrary> = {
 export const demoConfig: Config = {
   port: 0,
   publicUrl: 'http://localhost:3000',
+  basePath: '',
   jwtSecret: 'test-jwt-secret-0123456789',
   masterSecret: 'test-master-secret-0123456789',
   trustProxy: 0,

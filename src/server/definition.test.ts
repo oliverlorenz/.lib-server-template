@@ -31,6 +31,17 @@ describe('loadConfig', () => {
   });
 
   it.each([
+    ['', ''],
+    ['/', ''],
+    ['nextcloud/', '/nextcloud'],
+    ['/apps/nextcloud', '/apps/nextcloud'],
+  ])('normalises BASE_PATH "%s"', (input, expected) => {
+    expect(loadConfig({ ...env, BASE_PATH: input }).basePath).toBe(expected);
+  });
+
+  it.each([
+    [{ BASE_PATH: '/a/:id' }, 'BASE_PATH'],
+    [{ BASE_PATH: '/a//b' }, 'BASE_PATH'],
     [{ PUBLIC_URL: 'http://server.example.com' }, 'https'],
     [{ PUBLIC_URL: 'https://server.example.com/path' }, 'origin'],
     [{ JWT_SECRET: 'short' }, 'at least'],
